@@ -16,8 +16,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.EditText
-import android.widget.LinearLayout
 import android.widget.ProgressBar
+import android.widget.RelativeLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
@@ -27,13 +27,15 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var webView: WebView
     private lateinit var progressBar: ProgressBar
-    private lateinit var offlineLayout: LinearLayout
+    private lateinit var splashLayout: RelativeLayout
+    private lateinit var offlineLayout: RelativeLayout
 
     // =========================================================================
     // PENGATURAN UTAMA (BISA LANGSUNG DIEDIT LEWAT GITHUB WEB EDITOR)
     // =========================================================================
-    private val EXAM_URL = "https://odheng.pages.dev/index.html"
+    private val EXAM_URL = "https://odheng-8ad21.firebaseapp.com/index.html"
     private val EXIT_PIN = "ODH123" // PIN Pengawas untuk menutup aplikasi
+    private val DEV_CREDIT = "Pengembang Aplikasi : Yoyon Sugiyono, S.Pd., M.Pd., Gr. (Kepala UPTD SDN Margantoko 2)"
     private val ALLOWED_HOSTS = listOf(
         "odheng-8ad21.firebaseapp.com",
         "odheng-8ad21.web.app",
@@ -61,6 +63,7 @@ class MainActivity : AppCompatActivity() {
 
         webView = findViewById(R.id.webView)
         progressBar = findViewById(R.id.progressBar)
+        splashLayout = findViewById(R.id.splashLayout)
         offlineLayout = findViewById(R.id.offlineLayout)
 
         findViewById<Button>(R.id.btnRetry).setOnClickListener {
@@ -79,7 +82,7 @@ class MainActivity : AppCompatActivity() {
             setSupportZoom(false)
             builtInZoomControls = false
             displayZoomControls = false
-            userAgentString = "$userAgentString ODHENG-ExamBro/1.0"
+            userAgentString = "$userAgentString ODHENG-ExamBro/1.1"
         }
 
         // 3. Kunci navigasi agar siswa tidak bisa membuka tautan luar
@@ -98,6 +101,7 @@ class MainActivity : AppCompatActivity() {
 
             override fun onPageFinished(view: WebView?, url: String?) {
                 progressBar.visibility = View.GONE
+                splashLayout.visibility = View.GONE
             }
 
             override fun onReceivedError(
@@ -107,6 +111,7 @@ class MainActivity : AppCompatActivity() {
             ) {
                 if (request?.isForMainFrame == true) {
                     progressBar.visibility = View.GONE
+                    splashLayout.visibility = View.GONE
                     offlineLayout.visibility = View.VISIBLE
                 }
             }
@@ -138,7 +143,9 @@ class MainActivity : AppCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle("Keluar ODHÈNG ExamBro")
-            .setMessage("Masukkan PIN Pengawas untuk menutup aplikasi ujian.")
+            .setMessage("Masukkan PIN Pengawas untuk menutup aplikasi ujian.
+
+$DEV_CREDIT")
             .setView(input)
             .setPositiveButton("Keluar") { _, _ ->
                 if (input.text.toString().trim().equals(EXIT_PIN, ignoreCase = true)) {
