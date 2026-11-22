@@ -33,7 +33,7 @@ class MainActivity : AppCompatActivity() {
     // =========================================================================
     // PENGATURAN UTAMA (BISA LANGSUNG DIEDIT LEWAT GITHUB WEB EDITOR)
     // =========================================================================
-    private val EXAM_URL = "https://odheng-8ad21.firebaseapp.com/index.html"
+    private val EXAM_URL = "https://odheng.pages.dev/index.html"
     private val EXIT_PIN = "ODH123" // PIN Pengawas untuk menutup aplikasi
     private val DEV_CREDIT = "Pengembang Aplikasi : Yoyon Sugiyono, S.Pd., M.Pd., Gr. (Kepala UPTD SDN Margantoko 2)"
     private val ALLOWED_HOSTS = listOf(
