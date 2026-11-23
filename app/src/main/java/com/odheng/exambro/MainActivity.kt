@@ -33,16 +33,22 @@ class MainActivity : AppCompatActivity() {
     // =========================================================================
     // PENGATURAN UTAMA (BISA LANGSUNG DIEDIT LEWAT GITHUB WEB EDITOR)
     // =========================================================================
-    private val EXAM_URL = "https://odheng.pages.dev/index.html"
+    private val EXAM_URL = "https://odheng.pages.dev/"
     private val EXIT_PIN = "ODH123" // PIN Pengawas untuk menutup aplikasi
     private val DEV_CREDIT = "Pengembang Aplikasi : Yoyon Sugiyono, S.Pd., M.Pd., Gr. (Kepala UPTD SDN Margantoko 2)"
     private val ALLOWED_HOSTS = listOf(
         "odheng.pages.dev",
+        "odheng-8ad21.firebaseapp.com",
         "odheng-8ad21.web.app",
         "pages.dev",
         "sdnmargantoko2.sch.id",
         "firebaseapp.com",
-        "googleapis.com"
+        "web.app",
+        "googleapis.com",
+        "gstatic.com",
+        "firebaseio.com",
+        "jsdelivr.net",
+        "cdnjs.cloudflare.com"
     )
     // =========================================================================
 
@@ -66,10 +72,17 @@ class MainActivity : AppCompatActivity() {
         splashLayout = findViewById(R.id.splashLayout)
         offlineLayout = findViewById(R.id.offlineLayout)
 
+        // Tombol Bilah Atas: Muat Ulang & Keluar (PIN)
+        findViewById<Button>(R.id.btnTopReload).setOnClickListener {
+            reloadExamPage()
+        }
+        findViewById<Button>(R.id.btnTopExit).setOnClickListener {
+            showExitPinDialog()
+        }
+
+        // Tombol Muat Ulang di Layar Offline
         findViewById<Button>(R.id.btnRetry).setOnClickListener {
-            offlineLayout.visibility = View.GONE
-            progressBar.visibility = View.VISIBLE
-            webView.reload()
+            reloadExamPage()
         }
 
         // 2. Konfigurasi WebView (Firebase Auth, KaTeX, localStorage, User-Agent ExamBro)
@@ -82,7 +95,7 @@ class MainActivity : AppCompatActivity() {
             setSupportZoom(false)
             builtInZoomControls = false
             displayZoomControls = false
-            userAgentString = "$userAgentString ODHENG-ExamBro/1.1"
+            userAgentString = "$userAgentString ODHENG-ExamBro/1.2"
         }
 
         // 3. Kunci navigasi agar siswa tidak bisa membuka tautan luar
@@ -133,6 +146,17 @@ class MainActivity : AppCompatActivity() {
                 showExitPinDialog()
             }
         })
+    }
+
+    private fun reloadExamPage() {
+        offlineLayout.visibility = View.GONE
+        progressBar.visibility = View.VISIBLE
+        if (webView.url.isNullOrBlank()) {
+            webView.loadUrl(EXAM_URL)
+        } else {
+            webView.reload()
+        }
+        Toast.makeText(this, "Memuat ulang halaman ujian...", Toast.LENGTH_SHORT).show()
     }
 
     private fun showExitPinDialog() {
