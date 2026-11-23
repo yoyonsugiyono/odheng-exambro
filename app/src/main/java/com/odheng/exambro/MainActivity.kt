@@ -37,7 +37,7 @@ class MainActivity : AppCompatActivity() {
     private val EXIT_PIN = "ODH123" // PIN Pengawas untuk menutup aplikasi
     private val DEV_CREDIT = "Pengembang Aplikasi : Yoyon Sugiyono, S.Pd., M.Pd., Gr. (Kepala UPTD SDN Margantoko 2)"
     private val ALLOWED_HOSTS = listOf(
-        "odheng-8ad21.firebaseapp.com",
+        "odheng.pages.dev",
         "odheng-8ad21.web.app",
         "pages.dev",
         "sdnmargantoko2.sch.id",
@@ -143,9 +143,7 @@ class MainActivity : AppCompatActivity() {
 
         AlertDialog.Builder(this)
             .setTitle("Keluar ODHÈNG ExamBro")
-            .setMessage("Masukkan PIN Pengawas untuk menutup aplikasi ujian.
-
-$DEV_CREDIT")
+            .setMessage("Masukkan PIN Pengawas untuk menutup aplikasi ujian.\n\n$DEV_CREDIT")
             .setView(input)
             .setPositiveButton("Keluar") { _, _ ->
                 if (input.text.toString().trim().equals(EXIT_PIN, ignoreCase = true)) {
