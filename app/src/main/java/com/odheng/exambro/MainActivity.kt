@@ -1,6 +1,8 @@
 package com.odheng.exambro
 
+import android.Manifest
 import android.annotation.SuppressLint
+import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.text.InputType
@@ -8,6 +10,7 @@ import android.view.View
 import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
+import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceError
 import android.webkit.WebResourceRequest
@@ -20,8 +23,10 @@ import android.widget.ProgressBar
 import android.widget.RelativeLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
 
@@ -29,6 +34,27 @@ class MainActivity : AppCompatActivity() {
     private lateinit var progressBar: ProgressBar
     private lateinit var splashLayout: RelativeLayout
     private lateinit var offlineLayout: RelativeLayout
+
+    private var pendingWebPermissionRequest: PermissionRequest? = null
+
+    private val micPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        val req = pendingWebPermissionRequest
+        pendingWebPermissionRequest = null
+        if (req != null) {
+            if (isGranted) {
+                req.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+            } else {
+                req.deny()
+                Toast.makeText(
+                    this,
+                    "Izin mikrofon ditolak. Soal Respon Audio tidak dapat merekam.",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }
 
     // =========================================================================
     // PENGATURAN UTAMA (BISA LANGSUNG DIEDIT LEWAT GITHUB WEB EDITOR)
@@ -95,7 +121,7 @@ class MainActivity : AppCompatActivity() {
             setSupportZoom(false)
             builtInZoomControls = false
             displayZoomControls = false
-            userAgentString = "$userAgentString ODHENG-ExamBro/1.2"
+            userAgentString = "$userAgentString ODHENG-ExamBro/1.3"
         }
 
         // 3. Kunci navigasi agar siswa tidak bisa membuka tautan luar
@@ -130,17 +156,46 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        webView.webChromeClient = WebChromeClient()
+        // 4. WebChromeClient dengan dukungan izin mikrofon untuk soal Respon Audio
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest?) {
+                if (request == null) return
+                val originHost = request.origin?.host?.lowercase() ?: ""
+                val isAllowedOrigin = ALLOWED_HOSTS.any { originHost == it || originHost.endsWith(".$it") }
+                val wantsAudio = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+
+                if (!isAllowedOrigin || !wantsAudio) {
+                    runOnUiThread { request.deny() }
+                    return
+                }
+
+                runOnUiThread {
+                    val hasMic = ContextCompat.checkSelfPermission(
+                        this@MainActivity,
+                        Manifest.permission.RECORD_AUDIO
+                    ) == PackageManager.PERMISSION_GRANTED
+
+                    if (hasMic) {
+                        request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                    } else {
+                        pendingWebPermissionRequest?.deny()
+                        pendingWebPermissionRequest = request
+                        micPermissionLauncher.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                }
+            }
+        }
+
         webView.loadUrl(EXAM_URL)
 
-        // 4. Aktifkan Screen Pinning Android
+        // 5. Aktifkan Screen Pinning Android
         try {
             startLockTask()
         } catch (_: Exception) {
             // ODHÈNG Guard di index.html tetap aktif sebagai pengaman berlapis
         }
 
-        // 5. Blokir Tombol Back & Minta PIN Pengawas untuk Keluar
+        // 6. Blokir Tombol Back & Minta PIN Pengawas untuk Keluar
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 showExitPinDialog()
